@@ -1,61 +1,589 @@
-<!doctype html>
-
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- <script type="text/javascript" src="db/stateGDPData.json"></script> 
-  <script type="text/javascript" src="db/timeZoneGDPData.json"></script> 
-  <script type="text/javascript" src="db/statesTitleCase.json"></script>
-  <script type="text/javascript" src="scripts/mapdata.js"></script>		
-  <script type="text/javascript" src="scripts/usmap.js"></script>
-  <script type="text/javascript" src="scripts/editMapData.js"></script> -->
-  <!-- <script type="text/javascript" src="scripts/wordle.js"></script> -->
-  <script type="text/javascript" src="db/adjectives.json"></script> 
-  <script type="text/javascript" src="db/adverbs.json"></script>
-  <script type="text/javascript" src="db/nouns.json"></script> 
-  <script type="text/javascript" src="db/prepositions.json"></script>
-  <script type="text/javascript" src="db/verbs.json"></script> 
-  <script type="text/javascript" src="scripts/pop.js"></script>
-  <script type="text/javascript" src="scripts/chewingGuy.js"></script>
-  <link rel="stylesheet" href="css/pop.css">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js" integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN" crossorigin="anonymous"></script>
-</head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wake Forest vs Miami — 2026 ACC Championship</title>
+<style>
+  :root{
+    --wf-gold:#c9a227; --wf-black:#1d1a17;
+    --mia-orange:#f05a28; --mia-green:#07593a;
+    --bg:#0e1218; --panel:#161c26; --panel2:#1c2431;
+    --ink:#eef2f7; --muted:#9aa7b8; --line:#2a3444;
+    --good:#38c172; --bad:#ef5753; --acc:#4f86f7;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink); background:
+      radial-gradient(1200px 600px at 15% -10%, #241a07 0%, transparent 60%),
+      radial-gradient(1200px 600px at 85% -10%, #06231a 0%, transparent 60%),
+      var(--bg);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px 80px}
+  a{color:#8ab4ff}
 
+  /* HERO */
+  .hero{
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:18px;
+    padding:64px 0 26px;
+  }
+  .team{text-align:center}
+  .team .logo{
+    width:84px; height:84px; margin:0 auto 14px; border-radius:22px;
+    display:grid; place-items:center; font-size:34px; font-weight:900; color:#fff;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  .team .logo.wf{background:linear-gradient(135deg,#f0d070,#c9a227 55%,#6b5a1e)}
+  .team .logo.mia{background:linear-gradient(135deg,#ff8a4c,#f05a28 45%,#0a6b45 90%)}
+  .team h1{font-size:clamp(20px,3.4vw,34px); margin:0 0 4px; letter-spacing:-.5px}
+  .team .rec{font-size:15px; color:var(--muted); font-weight:600}
+  .team .bar{width:100%; height:6px; border-radius:99px; margin-top:12px}
+  .team .bar.wf{background:linear-gradient(90deg,var(--wf-gold),#6b5a1e)}
+  .team .bar.mia{background:linear-gradient(90deg,var(--mia-green),var(--mia-orange))}
+  .vs{
+    font-size:13px; font-weight:800; letter-spacing:2px; color:var(--muted);
+    border:1px solid var(--line); padding:8px 12px; border-radius:99px; white-space:nowrap;
+    background:var(--panel);
+  }
+  .meta{
+    text-align:center; font-size:14px; color:var(--muted);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:12px 4px; margin:6px 0 26px;
+  }
+  .meta b{color:var(--ink)}
+
+  /* SECTION */
+  section{margin:34px 0}
+  .sec-title{display:flex; align-items:baseline; gap:12px; margin:0 0 6px}
+  .sec-title .kicker{font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--acc)}
+  .sec-title h2{font-size:24px; margin:0; letter-spacing:-.4px}
+  .sec-sub{color:var(--muted); font-size:14px; margin:0 0 16px; max-width:760px}
+
+  .grid{display:grid; gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line); border-radius:var(--radius); padding:20px;
+  }
+  .card h3{margin:0 0 12px; font-size:16px}
+  .stat-big{font-size:40px; font-weight:900; letter-spacing:-1px; line-height:1}
+  .stat-big small{font-size:14px; font-weight:600; color:var(--muted); letter-spacing:0}
+  .good{color:var(--good)} .bad{color:var(--bad)} .acc{color:var(--acc)}
+
+  /* Tale of the tape bars */
+  .metric{margin:14px 0}
+  .metric .mrow{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:5px}
+  .metric .mrow .v{font-weight:700; font-size:13px}
+  .metric .mrow .v.wf{color:var(--wf-gold)}
+  .metric .mrow .v.mia{color:var(--mia-orange)}
+  .metric .track{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .metric .row{height:10px; border-radius:99px; background:#10161f; overflow:hidden; position:relative}
+  .metric .fill{height:100%; border-radius:99px; width:0; transition:width .9s cubic-bezier(.2,.7,.2,1)}
+  .metric .fill.wf{background:linear-gradient(90deg,#6b5a1e,var(--wf-gold)); margin-left:auto}
+  .metric .fill.mia{background:linear-gradient(90deg,var(--mia-orange),#8ff0c0)}
+  .hero.bars .fill{animation:none}
+  .leader-dot{font-size:10px; font-weight:800; padding:1px 6px; border-radius:99px; background:#11161f;}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+  .chip{
+    border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    padding:6px 12px; border-radius:99px; font-size:13px; font-weight:600; cursor:pointer;
+    transition:.15s;
+  }
+  .chip:hover{color:var(--ink); border-color:#3b4a63}
+  .chip.active{color:#0b0f14; background:var(--ink); border-color:var(--ink)}
+
+  /* Model panel */
+  .blender{margin:18px 0 6px}
+  .blender label{display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin:12px 0 4px}
+  .blender label b{color:var(--ink)}
+  input[type=range]{width:100%; accent-color:var(--acc)}
+  .readout{
+    display:flex; flex-wrap:wrap; gap:14px; margin:16px 0;
+  }
+  .ro{
+    flex:1 1 150px; background:#0f141e; border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+  }
+  .ro .l{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted)}
+  .ro .n{font-size:22px; font-weight:800; margin-top:3px}
+  .ro .n small{font-size:12px; color:var(--muted); font-weight:600}
+  .btn{
+    border:0; background:var(--acc); color:#fff; font-weight:700; padding:10px 16px;
+    border-radius:10px; cursor:pointer; font-size:14px;
+  }
+  .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--ink)}
+  .btn:hover{filter:brightness(1.08)}
+  .hist{display:flex; align-items:flex-end; gap:2px; height:90px; margin-top:12px}
+  .hist .col{flex:1; background:linear-gradient(180deg,var(--acc),#24406e); border-radius:2px 2px 0 0; min-width:3px}
+  .hist .col.wf{background:linear-gradient(180deg,var(--wf-gold),#6b5a1e)}
+  .hist .col.mia{background:linear-gradient(180deg,var(--mia-orange),#0a6b45)}
+
+  /* Players */
+  .plyr{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media(max-width:820px){.plyr{grid-template-columns:1fr}}
+  .pc{
+    border:1px solid var(--line); border-left:4px solid var(--wf-gold); background:var(--panel);
+    border-radius:12px; padding:13px 14px; margin-bottom:10px;
+  }
+  .pc.mia{border-left-color:var(--mia-orange)}
+  .pc .name{font-weight:800; font-size:15px}
+  .pc .pos{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted)}
+  .pc .line{font-size:13px; color:#cfe0f4; margin-top:5px}
+  .pc .tag{font-size:11px; color:var(--muted); font-style:italic; margin-top:4px}
+
+  /* Quotes */
+  .quote{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px;
+    margin-bottom:12px; position:relative;
+  }
+  .quote .t{font-size:15px; line-height:1.55}
+  .quote .who{font-size:12px; color:var(--muted); margin-top:9px; font-style:italic}
+  .quote .tags{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap}
+  .qtag{font-size:10.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:2px 7px; border-radius:99px; background:#10161f; color:var(--muted)}
+  .quote.ogb{border-top:3px solid var(--wf-gold)}
+  .quote.red{border-top:3px solid #4f86f7}
+  .quote.ci{border-top:3px solid var(--mia-orange)}
+
+  .verdict{border:1px solid #3a4a2a; background:linear-gradient(180deg,#141d13,#10161f); }
+  .thumbs{display:flex; justify-content:space-between; gap:10px; margin:8px 0 14px}
+  .thumb{flex:1; text-align:center; padding:12px; border-radius:12px; background:#0f141e; border:1px solid var(--line)}
+  .thumb .pct{font-size:28px; font-weight:900}
+  .thumb .lbl{font-size:12px; color:var(--muted)}
+
+  footer{margin-top:50px; border-top:1px solid var(--line); padding-top:18px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px}
+  .note{font-size:12px; color:var(--muted)}
+</style>
+</head>
 <body>
-  <div class="col-lg-8 mx-auto p-4 py-md-5">
-    <header class="d-flex align-items-center pb-3 mb-5 border-bottom">
-      <a href="/" class="d-flex align-items-center text-dark text-decoration-none">
-        <img class="chewing-guy-photo" src="img/pop.png" alt="Twitch Chewing Guy" width="40" height="40" />
-        <span class="fs-4">Pop Response Generator</span>
-      </a>
-    </header>
-  
-    <main>
-      <h1>Pop Response Generator</h1>
-      <p class="fs-5">Enter a question for PopBot to respond to</p>
-      <p class="fs-8">Questions should be formatted in the classic "When ... ?" style</p>
-      <div class="container nopadding">
-        <div class="row">
-          <div class="col">
-            <div class="input-group mb-3">
-              <textarea type="text" class="form-control" id="popbotinput" placeholder="...When are we gaming ?" aria-label="Enter a question" aria-describedby="button-ask"></textarea>
-            </div>
-            <button class="btn btn-outline-secondary" type="button" id="button-ask">Ask Pop</button>
-          </div>
-        </div>
-        <div class="row spacedtop">
-          <div class="col">
-            <h5>Average Pop Response</h5>
-            <p id="response-area">Popbot waiting....</p>
-          </div>
-        </div>
-    </main>
-    <footer class="pt-5 my-5 text-muted border-top">
-      Created by JOEY
-    </footer>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="team">
+      <div class="logo wf">WF</div>
+      <h1>Wake Forest</h1>
+      <div class="rec">11–1 overall · 9–1 vs P4 · 8–1 ACC · No. 7</div>
+      <div class="bar wf"></div>
+    </div>
+    <div class="vs">ACC<br>CHAMPIONSHIP</div>
+    <div class="team">
+      <div class="logo mia">UM</div>
+      <h1>Miami</h1>
+      <div class="rec">11–1 overall · 9–1 vs P4 · 9–0 ACC · No. 6</div>
+      <div class="bar mia"></div>
+    </div>
+  </header>
+
+  <div class="meta">
+    <b>Saturday, Dec 5, 2026 — 12:00 PM ET</b> &nbsp;·&nbsp; Bank of America Stadium, Charlotte, NC &nbsp;·&nbsp; ABC
+    <br><span class="note">No. 7 Wake Forest vs No. 6 Miami — first top-10 ACC title game since 2020</span>
+    <br><span class="note">Team stats normalized to <b>Power opponents</b>: ACC · SEC · Big Ten · Big 12 + Notre Dame</span>
+    <br><span class="note">Consensus spread: <b>Miami −3</b> (FanDuel −3.5) · O/U 58.5 &nbsp;·&nbsp; Series: Miami leads 10–3 (won last 9) &nbsp;·&nbsp; Pregame Elo: Wake 2016 · Miami 1999</span>
   </div>
+
+  <!-- ============ TALE OF THE TAPE ============ -->
+  <section>
+    <div class="sec-title"><span class="kicker">Tale of the Tape</span></div>
+    <h2 style="margin:0 0 6px">Tale of the Tape</h2>
+    <p class="sec-sub">Normalized to <b>Power opponents only</b> — ACC, SEC, Big Ten, Big 12 <i>plus Notre Dame</i>. Excluded: Wake's Akron &amp; Merrimack games; Miami's Florida A&amp;M &amp; Central Michigan games. Toggle offense / defense.</p>
+    <div class="chips" id="tape-chips">
+      <button class="chip active" data-mode="offense">Offense</button>
+      <button class="chip" data-mode="defense">Defense</button>
+    </div>
+    <div class="card"><div id="tape"></div></div>
+  </section>
+
+  <!-- ============ MODEL / PREDICTION ============ -->
+  <section>
+    <div class="grid g2">
+      <div>
+        <div class="sec-title"><span class="kicker">Model vs Market</span></div>
+        <h2 style="margin:0 0 6px">What the repo's model says</h2>
+        <p class="sec-sub">The <code style="color:#cfe0f4">cfb-anaylzer</code> pipeline blends Elo, SRS power ratings and an SP+-style efficiency composite (season-to-date), then compares against the live market. <span class="note">Model unchanged — only the descriptive stats are power-normalized.</span></p>
+        <div class="card">
+          <div class="readout">
+            <div class="ro"><div class="l">Model line</div><div class="n acc">Miami −0.2</div></div>
+            <div class="ro"><div class="l">Market line</div><div class="n">Miami −3</div></div>
+            <div class="ro"><div class="l">Model edge</div><div class="n">3.3 pts → WF</div></div>
+          </div>
+          <div class="thumbs">
+            <div class="thumb"><div class="pct acc" id="pMia"></div><div class="lbl">Model · Miami wins</div></div>
+            <div class="thumb"><div class="pct" id="pWf"></div><div class="lbl">Model · Wake wins</div></div>
+            <div class="thumb"><div class="pct" id="pCover"></div><div class="lbl">Wake +3.5 covers*</div></div>
+          </div>
+          <p class="note">*Calibrated cover probability from the ATS backtest — a 3.3-pt raw edge is heavily regressed (k≈0.076), so it lands near a coin-flip (~51%) and, with −120 juice, a slightly negative EV (=−7.1%/unit). That is the honest read: <b>a coin flip the market is pricing at Miami −3.</b></p>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title"><span class="kicker">Interactive · Blend the Models</span></div>
+        <h2 style="margin:0 0 6px">Build your own projection</h2>
+        <p class="sec-sub">Drag the weights to re-blend Elo vs SRS, then fold in the efficiency model (SP+). Win probabilities assume ~15.2 pts of game-to-game scoring noise.</p>
+        <div class="card">
+          <div class="blender">
+            <label><span>Hybrid: <b>Elo</b> vs <b>SRS</b></span><b id="eloWv">50%</b></label>
+            <input type="range" id="eloW" min="0" max="100" value="50">
+            <label><span>Fold in <b>Efficiency (SP+)</b></span><b id="spWv">30%</b></label>
+            <input type="range" id="spW" min="0" max="100" value="30">
+          </div>
+          <div class="readout">
+            <div class="ro"><div class="l">Your projected margin</div><div class="n" id="blendMargin"></div></div>
+            <div class="ro"><div class="l">Implied win prob (Miami)</div><div class="n" id="blendProb"></div></div>
+          </div>
+          <div class="note" id="blendNote"></div>
+          <div id="blendBars" class="metric" style="margin-top:10px"></div>
+          <button class="btn" id="sim" style="margin-top:14px">Simulate 5,000 games</button>
+          <div id="simOut" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KEY PLAYERS ============ -->
+  <section>
+    <div class="sec-title"><span class="kicker">Key Impact Players</span></div>
+    <h2 style="margin:0 0 6px">Key impact players</h2>
+    <p class="sec-sub">Season leaders from CFBD player stats (full-season, all opponents). Filter by position group.</p>
+    <div class="chips" id="pos-chips">
+      <button class="chip active" data-pos="all">All</button>
+      <button class="chip" data-pos="QB">QB</button>
+      <button class="chip" data-pos="RB">RB</button>
+      <button class="chip" data-pos="WR">WR</button>
+      <button class="chip" data-pos="TE">TE</button>
+      <button class="chip" data-pos="DEF">Defense</button>
+      <button class="chip" data-pos="ST">Specialists</button>
+    </div>
+    <div class="plyr" id="players"></div>
+  </section>
+
+  <!-- ============ FORUM BUZZ ============ -->
+  <section>
+    <div class="sec-title"><span class="kicker">The Buzz</span></div>
+    <h2 style="margin:0 0 6px">What the fan threads are saying</h2>
+    <p class="sec-sub">Verbatim snippets from three threads — OgBoards &amp; r/CFB (from <code>links.md</code>) plus CanesInsight's “Hate Week” thread. r/CFB fan poll: <b style="color:var(--wf-gold)">Wake 69%</b> · <b style="color:var(--mia-orange)">Miami 31%</b>. Filter by source or theme, or pull a random one.</p>
+    <div class="chips" id="buzz-source">
+      <button class="chip active" data-src="all">All</button>
+      <button class="chip" data-src="ogb">OgBoards</button>
+      <button class="chip" data-src="red">r/CFB</button>
+      <button class="chip" data-src="ci">CanesInsight</button>
+    </div>
+    <div class="chips" id="buzz-tag">
+      <button class="chip active" data-tag="all">All themes</button>
+    </div>
+    <div class="note" style="margin:4px 0 12px"><button class="btn ghost" id="shuffle" style="font-size:13px; padding:7px 12px">🎲 Pull a random quote</button></div>
+    <div id="quotes"></div>
+  </section>
+
+  <!-- ============ VERDICT ============ -->
+  <section>
+    <div class="card verdict">
+      <div class="sec-title"><span class="kicker">The Verdict</span></div>
+      <h2 style="margin:0 0 10px">Coin flip, with a lean to Wake Forest +3.5</h2>
+      <p style="max-width:820px; font-size:15px">
+        <b>No. 7 vs No. 6</b> — the ACC title game's first top-10 matchup since 2020, and a rematch (Miami won 33–20 in Week 3; regular-season winners are 2–4 in title-game rematches). Against power opponents both are <b>9–1</b>, and the strengths are mirror images: <b>Miami's</b> passing attack
+        (Mensah to Toney/Barkate) is the most explosive unit on the field, while <b>Wake Forest's</b> defense is
+        the better one against power foes (0.010 PPA/play allowed vs Miami's 0.086, a 23% stuff rate, fewer explosive plays) and its offense almost never turns
+        the ball over (one interception all year). The models genuinely disagree — SRS says Miami by ~9,
+        the efficiency model says Wake by ~9, Elo says pick'em — and the blend lands at <b>Miami by ~0.2</b>.
+        Against a market line of Miami −3, the value is on the dog, but the calibrated cover model calls it
+        a ~51% proposition: a lean, not a lock.
+      </p>
+      <div class="thumbs" style="margin-top:16px">
+        <div class="thumb"><div class="pct acc">50 / 50</div><div class="lbl">Model win probability</div></div>
+        <div class="thumb"><div class="pct">WF +3.5</div><div class="lbl">Lean (low confidence)</div></div>
+        <div class="thumb"><div class="pct">29–29</div><div class="lbl">Illustrative final (O/U 58.5)</div></div>
+      </div>
+      <p class="note">
+        <b>Confidence: low.</b> What would change this: Toney's health (he's expected back), line movement toward −3.5, and whether
+        Wake's defense (which hasn't faced a passing attack in Miami's class since Week 3) can force the first turnover that swings a coin-flip game.
+        Not betting advice — model output for fun.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div>Built with data from the <b>cfb-anaylzer</b> repo (College Football Data API + The Odds API) · model: hybrid Elo+SRS+SP° blend · odds as of Dec 2, 2026.</div>
+    <div>Snippets: ogboards.com · reddit.com/r/CFB</div>
+  </footer>
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const TEAM = {
+  wf:{ name:"Wake Forest", c:"wf", color:"#c9a227" },
+  mia:{ name:"Miami", c:"mia", color:"#f05a28" }
+};
+
+// Margins are from Miami's perspective (+ = Miami wins by X).
+const MARGINS = { elo:-0.6967, srs:9.0402, sp:-9.0288 };
+const SIGMA = 15.1756;   // backtest game-noise
+const MARKET = -3;       // Miami -3
+const MODEL_PIPELINE = 0.2116;
+
+function normCdf(x){ return 0.5*(1+erf(x/Math.SQRT2)); }
+function erf(x){
+  const s = x<0?-1:1; x = Math.abs(x);
+  const t = 1/(1+0.3275911*x);
+  const y = 1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return s*y;
+}
+
+/* ===================== TALE OF THE TAPE ===================== */
+const TAPE = {
+  offense:[
+    {k:"Points / game", wf:40.5, mia:38.5, hi:true, fmt:v=>v.toFixed(1)},
+    {k:"Scoring margin", wf:23.5, mia:16.6, hi:true, fmt:v=>v.toFixed(1)},
+    {k:"PPA / play", wf:0.358, mia:0.307, hi:true, fmt:v=>v.toFixed(3)},
+    {k:"Success rate", wf:0.506, mia:0.480, hi:true, fmt:v=>(100*v).toFixed(1)+"%"},
+    {k:"Explosiveness", wf:1.288, mia:1.306, hi:true, fmt:v=>v.toFixed(3)},
+    {k:"Line yards / rush", wf:3.34, mia:3.18, hi:true, fmt:v=>v.toFixed(2)},
+  ],
+  defense:[
+    {k:"Points allowed / game", wf:17.0, mia:21.9, hi:false, fmt:v=>v.toFixed(1)},
+    {k:"PPA / play allowed", wf:0.010, mia:0.086, hi:false, fmt:v=>v.toFixed(3)},
+    {k:"Opp. success rate", wf:0.406, mia:0.394, hi:false, fmt:v=>(100*v).toFixed(1)+"%"},
+    {k:"Opp. explosiveness", wf:1.131, mia:1.293, hi:false, fmt:v=>v.toFixed(3)},
+    {k:"Stuff rate", wf:0.233, mia:0.156, hi:true, fmt:v=>(100*v).toFixed(1)+"%"},
+    {k:"Opp. line yards / rush", wf:2.73, mia:2.72, hi:false, fmt:v=>v.toFixed(2)},
+  ]
+};
+
+function renderTape(mode){
+  const rows = TAPE[mode];
+  const el = document.getElementById("tape");
+  el.innerHTML = rows.map(r=>{
+    const wfBetter = r.hi ? r.wf>=r.mia : r.wf<=r.mia;
+    const miaBetter = r.hi ? r.mia>=r.wf : r.mia<=r.wf;
+    const max = Math.max(Math.abs(r.wf), Math.abs(r.mia), 0.0001);
+    const w = Math.abs(r.wf)/max*100, m = Math.abs(r.mia)/max*100;
+    return `<div class="metric">
+      <div class="mrow">
+        <span class="v wf">WF ${r.fmt(r.wf)}${wfBetter?' ●':''}</span>
+        <span>${r.k} <span class="note">${r.hi?'(higher is better)':'(lower is better)'}</span></span>
+        <span class="v mia">MIA ${r.fmt(r.mia)}${miaBetter?' ●':''}</span>
+      </div>
+      <div class="track">
+        <div class="row"><div class="fill wf" style="width:${w}%"></div></div>
+        <div class="row"><div class="fill mia" style="width:${m}%"></div></div>
+      </div>
+    </div>`;
+  }).join("");
+}
+document.getElementById("tape-chips").addEventListener("click",(e)=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll("#tape-chips .chip").forEach(c=>c.classList.remove("active"));
+  b.classList.add("active"); renderTape(b.dataset.mode);
+});
+renderTape("offense");
+
+/* ===================== PLAYERS ===================== */
+const PLAYERS = [
+  // Wake Forest
+  {t:"wf",name:"Giovanni Lopez",pos:"QB",grp:"QB",line:"2,917 pass yds · 23 TD · 1 INT · 66.3% — plus 409 rush yds & 11 TD",tag:"Dual-threat; the only INT he threw all year belongs to his one turnover"},
+  {t:"wf",name:"Ty Clark III",pos:"RB",grp:"RB",line:"591 rush yds · 11 TD · 5.1 ypc",tag:"Lead back"},
+  {t:"wf",name:"Deuce Lawrence",pos:"RB",grp:"RB",line:"544 rush yds · 5 TD · 5.0 ypc",tag:"1B to Clark"},
+  {t:"wf",name:"Carlos Hernandez",pos:"WR",grp:"WR",line:"80 rec · 1,270 yds · 8 TD",tag:"WR1 · 15.9 ypr"},
+  {t:"wf",name:"Jack Foley",pos:"WR",grp:"WR",line:"33 rec · 687 yds · 6 TD · 20.8 ypr",tag:"Deep threat"},
+  {t:"wf",name:"Gabe Kirschke",pos:"DL",grp:"DEF",line:"6.0 sacks · 10.0 TFL",tag:"Pass-rush engine"},
+  {t:"wf",name:"Langston Hardy",pos:"DL",grp:"DEF",line:"5.5 sacks · 12.0 TFL · 8 QB hurries",tag:"Disruptor up front"},
+  {t:"wf",name:"Vincent Firenze",pos:"LB",grp:"DEF",line:"70 tackles · 5 TFL",tag:"Tackling leader"},
+  {t:"wf",name:"Braylon Johnson",pos:"DB",grp:"DEF",line:"2 INT",tag:"Ball hawk"},
+  {t:"wf",name:"Connor Calvert",pos:"PK",grp:"ST",line:"14/16 FG · 60/60 XP · 102 pts",tag:"Automatic"},
+  // Miami
+  {t:"mia",name:"Darian Mensah",pos:"QB",grp:"QB",line:"3,755 pass yds · 34 TD · 4 INT · 75.1%",tag:"The engine of the ACC's best pass game"},
+  {t:"mia",name:"Mark Fletcher Jr.",pos:"RB",grp:"RB",line:"652 rush yds · 13 TD · 4.7 ypc",tag:"Workhorse"},
+  {t:"mia",name:"Javian Mallory",pos:"RB",grp:"RB",line:"631 rush yds · 10 TD · 6.4 ypc",tag:"Explosive change-of-pace"},
+  {t:"mia",name:"Malachi Toney",pos:"WR",grp:"WR",line:"73 rec · 1,027 yds · 13 TD",tag:"Injury watch — Cristobal said he was already running & likely back"},
+  {t:"mia",name:"Cooper Barkate",pos:"WR",grp:"WR",line:"61 rec · 783 yds · 8 TD",tag:"Great second option"},
+  {t:"mia",name:"Marquise Lightfoot",pos:"DL",grp:"DEF",line:"9.5 sacks · 10.0 TFL",tag:"Edge terror"},
+  {t:"mia",name:"Mohamed Toure",pos:"LB",grp:"DEF",line:"80 tackles",tag:"Defensive QB"},
+  {t:"mia",name:"JJ Dunnigan",pos:"DB",grp:"DEF",line:"2 INT (1 TD) · 54 tackles",tag:"Playmaker in the secondary"},
+  {t:"mia",name:"Jake Weinberg",pos:"PK",grp:"ST",line:"14/15 FG · 56/56 XP · 59-yd long",tag:"Big leg"},
+];
+
+function renderPlayers(grp){
+  const both = document.getElementById("players");
+  const wfList = PLAYERS.filter(p=>p.t==="wf" && (grp==="all"||p.grp===grp));
+  const miaList = PLAYERS.filter(p=>p.t==="mia" && (grp==="all"||p.grp===grp));
+  const col = (list, cls, head, c) =>
+    `<div><h3 style="color:${c}; margin:2px 0 12px; font-size:18px">${head}</h3>` +
+    (list.length? list.map(p=>`<div class="pc ${cls}"><div class="name">${p.name} <span class="pos">${p.pos}</span></div><div class="line">${p.line}</div><div class="tag">${p.tag}</div></div>`).join("") : `<div class="note">No ${grp} selected</div>`) + `</div>`;
+  both.innerHTML = col(wfList,"wf","Wake Forest",TEAM.wf.color) + col(miaList,"mia","Miami",TEAM.mia.color);
+}
+document.getElementById("pos-chips").addEventListener("click",(e)=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll("#pos-chips .chip").forEach(c=>c.classList.remove("active"));
+  b.classList.add("active"); renderPlayers(b.dataset.pos);
+});
+renderPlayers("all");
+
+/* ===================== QUOTES ===================== */
+const OGB = [
+  {a:"Pilchard", t:"Revenge game.", tags:["stakes","series"]},
+  {a:"CONeill", t:"Seventh rematch in ACC championship game history. Regular-season winners are 2-4 in the ACCCG.", tags:["history","analysis"]},
+  {a:"deacdixieboy", t:"If things hold relatively close to where they are now, this has to be one of the best ACCCG matchups by rankings in recent memory.", tags:["rankings"]},
+  {a:"PhDeac", t:"The last time the ACCCG was a top 10 matchup was #2 ND vs. #3 Clemson in the COVID year. Before that was 2015 and 2017. With enough chaos, this could be a top 5 matchup.", tags:["rankings","history"]},
+  {a:"deacdixieboy", t:"I think there is a chance Gameday comes to Charlotte too. This game was being hyped before it was even set.", tags:["hype","gameday"]},
+  {a:"Vegas Jethro", t:"I think Cristobal said Toney was running already and would most likely be back for the Championship. So its going to be even sweeter beating them with a full squad.", tags:["injury","confidence"]},
+  {a:"BarçaDeac", t:"North Carolina “We Should Never Lose to Wake Forest” State never made an ACCCG while we’ve now made 3.", tags:["banter","stakes"]},
+  {a:"DeactheFreakingHalls07", t:"New fun game in the comment sections is to reply to comments from cane fans about wake’s soft schedule with the concession that Miami has the better loss and ND > Miami. They love that.", tags:["banter","schedule"]},
+  {a:"Biff Tannen", t:"Just realized that I have never seen a Wake Forest / Miami football game. Only time I’ve seen Miami in person was the de facto national championship game when they lost to Alabama in the 1993 Sugar Bowl, with the George Teague strip of Lamar Thomas.", tags:["history","banter"]},
+].map(q=>({...q, src:"ogb"}));
+
+// r/CFB quotes (verbatim, retrieved via a Redlib mirror by a researcher subagent).
+const RED = [
+  {a:"u/HueyLongest", t:"This is the first Wake game I'm going to this year which means that unfortunately Miami is going to win.", tags:["banter","confidence"]},
+  {a:"u/ExternalTangents", t:"My rating system has Wake Forest favored by 2 points in this one. They've been on an absolute tear since midseason, whereas Miami started really hot but hasn't been doing as well in the second half of the season.", tags:["analysis","rankings"]},
+  {a:"u/ExternalTangents", t:"I'm a little skeptical of this prediction, however, because Wake has been feasting on pretty weak opponents, and Miami gets Toney back, so they may return to early-season form.", tags:["schedule","injury"]},
+  {a:"u/DeadliestSloth", t:"Wake Forest in an all-time thriller to cap off the ACCCG!", tags:["hype","prediction"]},
+  {a:"u/AJ_CC", t:"Miami 27-17. Just a better all around team.", tags:["prediction"]},
+  {a:"u/Ratioactive0wl", t:"Wake Forest 37-24. Why? Because GO DEACS, that's why.", tags:["prediction","banter"]},
+  {a:"u/eliastheawesome", t:"I really need Wake Forest to keep Miami from ever winning an ACCCG.", tags:["stakes","banter"]},
+  {a:"u/netherdutch", t:"the deacs have been on a historic run in their conference play and this shapes up to be one of the, if not THE, best conf championship games. but i gotta go with my heart on this one and say Miami gets the monkey off their back and wins the first ACC champ since joining the conference.", tags:["history","prediction","stakes"]},
+  {a:"u/Beneficial_Glass_244", t:"Malachi Toney will be back on the field, but I'm not convinced he's going to be the game-breaker... Even if he is 100% healthy (which I presume he's closer to 80%), he hasn't gotten any live reps. I don't see this being more than a touchdown either way.", tags:["injury","analysis"]},
+  {a:"u/udderlymoovelous", t:"Wake Forest is a far better team now than they were when they last played Miami. I think they win and shut Miami out from ever winning any ACC titles.", tags:["stakes","prediction"]},
+  {a:"RivalryBot (poll)", t:"Fan vote: Wake Forest 69.2% — Miami 30.8%.", tags:["poll"]},
+].map(q=>({...q, src:"red"}));
+
+// CanesInsight (Miami board) "Hate Week" thread — verbatim.
+const CI = [
+  {a:"C-A-N-E-S!!!", t:"Put em on a stretcher! A wise man once said, “Weak Florist.”", tags:["banter","confidence"]},
+  {a:"TheOriginalCane", t:"I don't “need” a Wake Forest hate thread to hate Wake Forest, but I appreciate it nonetheless, and I will revel in it.", tags:["banter","confidence"]},
+  {a:"SWFLSWAGG17", t:"You know what really concerns me about Wake Forrest? Absolutely Nothing.", tags:["banter","confidence"]},
+  {a:"The U is back to work", t:"If Lofton is back I'd love to see that quad WR set more as well seems to always have someone open on the slant... And more pistol!!!!!!", tags:["injury","analysis"]},
+  {a:"The U is back to work", t:"All 14 of their fans seem awful confident", tags:["banter","stakes"]},
+  {a:"Groz73Cane", t:"Winning two ACC championships in 70 and 06, WTF. Wake is a good team and expect them to play hard, and their fans are understandably pumped up. But, JFC the difference here is wishing they are back, while we are back.", tags:["history","confidence","analysis"]},
+].map(q=>({...q, src:"ci"}));
+
+const ALL_QUOTES = [...OGB, ...RED, ...CI];
+const TAGS = ["all","stakes","rankings","history","analysis","injury","confidence","hype","gameday","banter","schedule","series","prediction","poll"];
+
+(function buildTagChips(){
+  const el = document.getElementById("buzz-tag");
+  el.innerHTML = TAGS.map((t,i)=>`<button class="chip ${i===0?'active':''}" data-tag="${t}">${t=== 'all'?'All themes':t}</button>`).join("");
+})();
+
+let curSrc="all", curTag="all";
+const SRC_LABEL = {ogb:"OgBoards", red:"r/CFB", ci:"CanesInsight"};
+function renderQuotes(){
+  let list = ALL_QUOTES.filter(q=> (curSrc==="all"||q.src===curSrc) && (curTag==="all"||q.tags.includes(curTag)));
+  const el = document.getElementById("quotes");
+  if(!list.length){
+    el.innerHTML = `<div class="quote ogb"><div class="t note">No quotes match this filter.</div></div>`;
+    return;
+  }
+  el.innerHTML = list.map(q=>`
+    <div class="quote ${q.src}">
+      <div class="t">“${q.t}”</div>
+      <div class="who">— ${q.a} · <span style="text-transform:uppercase">${SRC_LABEL[q.src]||q.src}</span></div>
+      <div class="tags">${q.tags.map(t=>`<span class="qtag">${t}</span>`).join("")}</div>
+    </div>`).join("");
+}
+document.getElementById("buzz-source").addEventListener("click",(e)=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll("#buzz-source .chip").forEach(c=>c.classList.remove("active"));
+  b.classList.add("active"); curSrc=b.dataset.src; renderQuotes();
+});
+document.getElementById("buzz-tag").addEventListener("click",(e)=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll("#buzz-tag .chip").forEach(c=>c.classList.remove("active"));
+  b.classList.add("active"); curTag=b.dataset.tag; renderQuotes();
+});
+document.getElementById("shuffle").addEventListener("click",()=>{
+  if(!ALL_QUOTES.length) return;
+  const q = ALL_QUOTES[Math.floor(Math.random()*ALL_QUOTES.length)];
+  document.getElementById("quotes").innerHTML = `
+    <div class="quote ${q.src}"><div class="t">“${q.t}”</div>
+    <div class="who">— ${q.a} · ${SRC_LABEL[q.src]||q.src}</div></div>`;
+});
+renderQuotes();
+
+/* ===================== MODEL BLENDER ===================== */
+const fmtMargin = m => m>=0 ? `Miami −${Math.abs(m).toFixed(1)}` : `Wake Forest −${Math.abs(m).toFixed(1)}`;
+function blend(){
+  const eloW = +document.getElementById("eloW").value/100;
+  const spW  = +document.getElementById("spW").value/100;
+  document.getElementById("eloWv").textContent = Math.round(eloW*100)+"%";
+  document.getElementById("spWv").textContent  = Math.round(spW*100)+"%";
+  const hybrid = MARGINS.elo*eloW + MARGINS.srs*(1-eloW);
+  const final  = hybrid*(1-spW) + MARGINS.sp*spW;
+  const pMia = normCdf(final/SIGMA), pWf = 1-pMia;
+  document.getElementById("blendMargin").innerHTML = fmtMargin(final) + ` <small>${final>=0?'pushes toward Miami':'pushes toward Wake'}</small>`;
+  document.getElementById("blendProb").innerHTML = (100*pMia).toFixed(0)+"%";
+  // component bars
+  const bars = [
+    {k:"Elo", v:MARGINS.elo}, {k:"SRS", v:MARGINS.srs}, {k:"SP+", v:MARGINS.sp},
+    {k:"Hybrid", v:hybrid}, {k:"Final", v:final},
+  ];
+  const el = document.getElementById("blendBars");
+  const max = Math.max(...bars.map(b=>Math.abs(b.v)), 0.0001);
+  el.innerHTML = bars.map(b=>{
+    const w = Math.abs(b.v)/max*100;
+    const right = b.v>0;
+    return `<div class="metric"><div class="mrow"><span class="v wf">${b.v<0?'◀ ':''}</span><span style="color:var(--ink)">${b.k}</span><span class="v mia">${b.v>=0?' ▶':''}</span></div>
+      <div class="row" style="height:10px; border-radius:99px; background:#10161f; overflow:hidden; position:relative">
+        <div class="fill ${b.v>=0?'mia':'wf'}" style="width:${w}%; ${b.v>=0?'':'margin-left:auto'}"></div>
+      </div>
+      <div class="mrow" style="margin-top:2px"><span class="v wf">WF ${(-b.v)>0?Math.abs(b.v).toFixed(1):''}</span><span></span><span class="v mia">MIA ${b.v>0?Math.abs(b.v).toFixed(1):''}</span></div></div>`;
+  }).join("");
+  document.getElementById("blendNote").innerHTML =
+    `Market line is <b>${fmtMargin(MARKET)}</b>. Your model: <b>${fmtMargin(final)}</b>. ` +
+    (final < MARKET ? `That's a ${(MARKET-final).toFixed(1)}-pt lean toward <b>Wake Forest</b> against the spread.` :
+     final > MARKET ? `That's a ${(final-MARKET).toFixed(1)}-pt lean toward <b>Miami</b> against the spread.` :
+     `Right on the market number.`);
+  return final;
+}
+document.getElementById("eloW").addEventListener("input",blend);
+document.getElementById("spW").addEventListener("input",blend);
+
+// Baseline readouts (pipeline default)
+(function(){
+  const pMia = normCdf(MODEL_PIPELINE/SIGMA);
+  document.getElementById("pMia").textContent = (100*pMia).toFixed(0)+"%";
+  document.getElementById("pWf").textContent  = (100*(1-pMia)).toFixed(0)+"%";
+  document.getElementById("pCover").textContent = "51%";
+  blend();
+})();
+
+/* ===================== MONTE CARLO ===================== */
+document.getElementById("sim").addEventListener("click",()=>{
+  const eloW = +document.getElementById("eloW").value/100;
+  const spW  = +document.getElementById("spW").value/100;
+  const hybrid = MARGINS.elo*eloW + MARGINS.srs*(1-eloW);
+  const final  = hybrid*(1-spW) + MARGINS.sp*spW;
+  const N = 5000;
+  const bins = new Array(41).fill(0);  // -20..+20 in 1-pt steps
+  let miaW=0, wfCov=0;
+  for(let i=0;i<N;i++){
+    const m = final + SIGMA*boxMuller();
+    if(m>0) miaW++;
+    if(m>-3.5) wfCov++;       // Wake covers +3.5
+    const bi = Math.max(0, Math.min(40, Math.round(m)+20));
+    bins[bi]++;
+  }
+  const maxBin = Math.max(...bins);
+  document.getElementById("simOut").innerHTML = `
+    <div class="thumbs">
+      <div class="thumb"><div class="pct acc">${(100*miaW/N).toFixed(0)}%</div><div class="lbl">Miami wins</div></div>
+      <div class="thumb"><div class="pct">${(100*(N-miaW)/N).toFixed(0)}%</div><div class="lbl">Wake wins</div></div>
+      <div class="thumb"><div class="pct">${(100*wfCov/N).toFixed(0)}%</div><div class="lbl">Wake covers +3.5</div></div>
+    </div>
+    <div class="note" style="margin-bottom:6px">5,000 simulated margins (Wake Forest ← → Miami)</div>
+    <div class="hist">${bins.map((b,i)=>{
+      const m = i-20;
+      return `<div class="col ${m>0?'mia':'wf'}" style="height:${(b/maxBin*100).toFixed(0)}%" title="${m>0?'Miami by '+m:'Wake by '+(-m)}: ${(100*b/N).toFixed(1)}%"></div>`;
+    }).join("")}</div>`;
+});
+function boxMuller(){
+  let u=0,v=0; while(u===0)u=Math.random(); while(v===0)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+</script>
 </body>
 </html>
